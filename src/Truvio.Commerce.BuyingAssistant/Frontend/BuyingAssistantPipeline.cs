@@ -11,6 +11,7 @@ using Dynamicweb.Security.UserManagement;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Truvio.Commerce.BuyingAssistant.Core;
 using Truvio.Commerce.BuyingAssistant.Core.Assistant;
 using Truvio.Commerce.BuyingAssistant.Core.Catalog.Dw;
 using Truvio.Commerce.BuyingAssistant.Core.Settings;
@@ -314,7 +315,7 @@ public sealed class BuyingAssistantPipeline : IPipeline
         }
     }
 
-    private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max] + "...";
+    private static string Truncate(string s, int max) => s.Length <= max ? s : StringCut.First(s, max) + "...";
 
     /// <summary>
     /// Local-only diagnostics: GET /truvio/buying-assistant/diagnose?pageId=..&amp;productId=..[&amp;variantId=..&amp;quantity=..&amp;q=..]

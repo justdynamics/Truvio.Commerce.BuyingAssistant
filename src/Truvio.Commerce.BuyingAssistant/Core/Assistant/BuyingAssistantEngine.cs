@@ -68,7 +68,7 @@ public sealed class BuyingAssistantEngine
             result.Error = "Describe what you need first.";
             return result;
         }
-        if (message.Length > _settings.MaxPromptLength) message = message[.._settings.MaxPromptLength];
+        message = StringCut.First(message, _settings.MaxPromptLength);
         if (string.IsNullOrWhiteSpace(_settings.ApiKey))
         {
             result.Error = "The assistant is not configured yet (no Anthropic API key). Set it under Settings, Apps, Buying Assistant.";
@@ -564,7 +564,7 @@ public sealed class BuyingAssistantEngine
                             if (l.TryGetProperty("quantity", out var qe))
                             {
                                 if (qe.ValueKind == JsonValueKind.Number) qty = qe.GetDouble();
-                                else if (qe.ValueKind == JsonValueKind.String) double.TryParse(qe.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out qty);
+                                else if (qe.ValueKind == JsonValueKind.String) TryParseNumber(qe.GetString(), out qty);
                             }
                             if (string.IsNullOrWhiteSpace(pid) || qty <= 0) continue;
                             draft.Lines.Add((pid.Trim(), vid.Trim(), qty, unit.Trim(), reason.Trim()));
@@ -631,7 +631,20 @@ public sealed class BuyingAssistantEngine
 
     private static string Serialize(object value) => Truncate(JsonSerializer.Serialize(value, ResultJson), ToolResultCap);
 
-    private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max] + " ...[truncated]";
+    private static string Truncate(string s, int max) => s.Length <= max ? s : StringCut.First(s, max) + " ...[truncated]";
+
+    private const NumberStyles NumberText = NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+
+    /// <summary>
+    /// Reads a number the model sent as text: digits with an optional sign and a decimal point, invariant culture.
+    /// A comma is refused, so "2,5" is not read as 25; a refused text gives 0.
+    /// </summary>
+    internal static bool TryParseNumber(string? text, out double value)
+    {
+        if (double.TryParse(text, NumberText, CultureInfo.InvariantCulture, out value) && double.IsFinite(value)) return true;
+        value = 0;
+        return false;
+    }
 
     private static string GetString(IReadOnlyDictionary<string, JsonElement> input, string key)
     {
@@ -658,7 +671,7 @@ public sealed class BuyingAssistantEngine
     {
         if (!input.TryGetValue(key, out var el)) return fallback;
         if (el.ValueKind == JsonValueKind.Number) return el.GetDouble();
-        if (el.ValueKind == JsonValueKind.String && double.TryParse(el.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var d)) return d;
+        if (el.ValueKind == JsonValueKind.String && TryParseNumber(el.GetString(), out var d)) return d;
         return fallback;
     }
 }

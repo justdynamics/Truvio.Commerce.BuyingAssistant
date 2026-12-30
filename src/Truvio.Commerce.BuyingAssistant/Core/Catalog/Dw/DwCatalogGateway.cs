@@ -25,7 +25,9 @@ namespace Truvio.Commerce.BuyingAssistant.Core.Catalog.Dw;
 /// </summary>
 public sealed class DwCatalogGateway : ICatalogGateway
 {
-    private static readonly Regex HtmlTag = new("<[^>]+>", RegexOptions.Compiled);
+    // A tag starts with "<" and a letter, "</" and a letter, "<!" (comment, doctype) or "<?". A "<" in plain text
+    // ("<20 mm") starts none, so the words up to the next ">" stay.
+    private static readonly Regex HtmlTag = new(@"<(?:/?[A-Za-z]|[!?])[^>]*>", RegexOptions.Compiled);
     private static readonly Regex Whitespace = new(@"\s+", RegexOptions.Compiled);
 
     private readonly AssistantSettings _settings;
@@ -658,12 +660,12 @@ public sealed class DwCatalogGateway : ICatalogGateway
 
     // ---- Helpers -----------------------------------------------------------------------------------
 
-    private static string? Clean(string? html, int max)
+    internal static string? Clean(string? html, int max)
     {
         if (string.IsNullOrWhiteSpace(html)) return null;
         var text = System.Net.WebUtility.HtmlDecode(HtmlTag.Replace(html, " "));
         text = Whitespace.Replace(text, " ").Trim();
-        if (text.Length > max) text = text[..max] + "...";
+        if (text.Length > max) text = StringCut.First(text, max) + "...";
         return text;
     }
 }

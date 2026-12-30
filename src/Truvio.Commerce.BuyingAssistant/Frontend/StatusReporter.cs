@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Truvio.Commerce.BuyingAssistant.Core;
 using Truvio.Commerce.BuyingAssistant.Core.Assistant;
 using Truvio.Commerce.BuyingAssistant.Core.Settings;
 
@@ -23,7 +24,7 @@ public static class StatusReporter
 
     public static void RecordRun(AssistantResult result, AssistantRequest request, string? user, int pageId)
     {
-        _lastRun = new LastRunInfo(DateTime.Now, user, pageId, request.ContextProductId, result.Lines.Count, result.TotalFormatted, result.Error ?? (result.FollowUpQuestion != null ? "follow-up question: " + result.FollowUpQuestion : null), result.ElapsedSeconds, result.ToolCalls, request.Message.Length > 200 ? request.Message[..200] + "..." : request.Message);
+        _lastRun = new LastRunInfo(DateTime.Now, user, pageId, request.ContextProductId, result.Lines.Count, result.TotalFormatted, result.Error ?? (result.FollowUpQuestion != null ? "follow-up question: " + result.FollowUpQuestion : null), result.ElapsedSeconds, result.ToolCalls, request.Message.Length > 200 ? StringCut.First(request.Message, 200) + "..." : request.Message);
         Write("run");
     }
 

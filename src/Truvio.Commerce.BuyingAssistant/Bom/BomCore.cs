@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Truvio.Commerce.BuyingAssistant.Core;
 using Truvio.Commerce.BuyingAssistant.Core.Settings;
 
 namespace Truvio.Commerce.BuyingAssistant.Bom;
@@ -245,7 +246,7 @@ internal static class BomRunner
             result.Error = settings.BomShortPromptMessage;
             return result;
         }
-        if (prompt.Length > settings.MaxPromptLength) prompt = prompt[..settings.MaxPromptLength];
+        prompt = StringCut.First(prompt, settings.MaxPromptLength);
 
         if (string.IsNullOrWhiteSpace(settings.ApiKey))
         {
